@@ -60,7 +60,7 @@ def listen():
         logging.debug("Connecting to GSM Modem...")
         if _device is None:
             raise ValueError('Device not found')
-        gsm = GsmModem(_device, int(_serial_rate), smsReceivedCallbackFunc=handleSms)
+        gsm = GsmModem(_device, int(_serial_rate), smsReceivedCallbackFunc=handleSms, requestDelivery=False)
         if _text_mode == 'yes':
             logging.debug("Text mode true")
             gsm.smsTextMode = True
