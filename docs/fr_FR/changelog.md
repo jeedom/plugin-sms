@@ -11,6 +11,8 @@
 - Support des emojis et caractères spéciaux dans les SMS envoyés
 - Les accusés de réception ne sont plus demandés (corrige une erreur sur certains modems, ex. SIM7600)
 - Une valeur invalide dans **Nombre de caractères maximum par SMS** n'empêche plus l'envoi (140 est utilisé)
+- Le démon ne lit plus qu'une fois par cycle la force du signal du modem
+- Modems sans mémoire interne (`ME`) : l'erreur `CMS 321` au démarrage n'est plus affichée comme une erreur
 
 ## 08/09/2024
 
