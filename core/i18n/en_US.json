@@ -2,6 +2,7 @@
     "plugins\/sms\/core\/class\/sms.class.php": {
         "Envoyer message à": "Send message to",
         "Expediteur": "Sender",
+        "Impossible de restreindre les droits du port série": "Unable to restrict serial port permissions",
         "Le port n\\'est pas configuré": "Port is not configured",
         "Message": "Message",
         "Nombre de caractères maximum par SMS invalide, utilisation de 140": "Maximum number of characters per SMS is invalid; 140 characters used",
