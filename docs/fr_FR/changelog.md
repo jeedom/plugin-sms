@@ -4,6 +4,13 @@
 >
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte
 
+## 11/12/2026
+
+- Le code PIN et la clé API n'apparaissent plus dans les logs au démarrage du démon
+- Correction du découpage des SMS contenant des caractères accentués (UTF-8)
+- Support des emojis et caractères spéciaux dans les SMS envoyés
+- Les accusés de réception ne sont plus demandés (corrige une erreur sur certains modems, ex. SIM7600)
+
 ## 08/09/2024
 
 - Fix sur la réception des SMS
