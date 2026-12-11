@@ -2,6 +2,8 @@
 // Load the real command class without booting Jeedom or using any socket/modem.
 class eqLogic {}
 class cmd {}
+class log {public static $warnings=0; public static function add($a,$b,$c){if($b=='warning'){self::$warnings++;}}}
+function __($a,$b=''){return $a;}
 require_once __DIR__ . '/../../core/class/sms.class.php';
 function check($condition, $message) {
  if (!$condition) {throw new RuntimeException($message);}
@@ -35,4 +37,9 @@ foreach(array(0,-1,'','bad','1.5') as $limit){
  throw new RuntimeException('Invalid limit accepted');
 }
 try{smsCmd::splitMessage("bad\xC3",140);throw new RuntimeException('Invalid UTF-8 accepted');}catch(InvalidArgumentException $e){}
-echo "Unicode splitting: 10 text cases and 6 invalid inputs passed\n";
+$limits=array(array(140,140),array('140',140),array(' 140',140),array('140.0',140),array('1e2',100),array('1.5',1),array('160',160));
+foreach($limits as $l){check(smsCmd::getMessageLimit($l[0])===$l[1],'Unexpected limit for '.var_export($l[0],true));}
+check(log::$warnings===0,'Valid limit logged a warning');
+foreach(array('abc','',null,0,'0',-1,'-5',true,array()) as $l){check(smsCmd::getMessageLimit($l)===140,'Invalid limit not replaced by 140: '.var_export($l,true));}
+check(log::$warnings===9,'Invalid limit not logged');
+echo "Unicode splitting: 10 text cases, 6 invalid inputs and 16 limit configurations passed\n";

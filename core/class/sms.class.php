@@ -185,6 +185,19 @@ class smsCmd extends cmd {
 		return preg_replace('#[^A-Za-z0-9 \n\.\'=\*:]+#', '', strtr($_message, $caracteres));
 	}
 
+	/**
+	 * Normalise la configuration maxChartByMessage.
+	 * Une valeur numérique est tronquée à l'entier (comme le faisait str_split),
+	 * une valeur invalide (texte, < 1) revient à 140 au lieu de bloquer l'envoi.
+	 */
+	public static function getMessageLimit($_value) {
+		if (is_numeric($_value) && intval($_value) >= 1) {
+			return intval($_value);
+		}
+		log::add('sms', 'warning', __('Nombre de caractères maximum par SMS invalide, utilisation de 140', __FILE__) . ' : ' . json_encode($_value));
+		return 140;
+	}
+
 	/** Split UTF-8 text by code points, keeping every JSON payload valid. */
 	public static function splitMessage($_message, $_limit) {
 		$limit = filter_var($_limit, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
@@ -236,7 +249,7 @@ class smsCmd extends cmd {
 		if (config::byKey('text_mode', 'sms') == 1) {
 			$message = self::cleanSMS(trim($message), true);
 		}
-		foreach (self::splitMessage($message, config::byKey('maxChartByMessage', 'sms')) as $message_split) {
+		foreach (self::splitMessage($message, self::getMessageLimit(config::byKey('maxChartByMessage', 'sms'))) as $message_split) {
 			$value = json_encode(array('apikey' => jeedom::getApiKey('sms'), 'number' => $number, 'message' => $message_split));
 			if ($value === false) {
 				throw new InvalidArgumentException('Unable to encode SMS payload as JSON');

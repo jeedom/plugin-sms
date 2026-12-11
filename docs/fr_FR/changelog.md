@@ -10,6 +10,7 @@
 - Correction du découpage des SMS contenant des caractères accentués (UTF-8)
 - Support des emojis et caractères spéciaux dans les SMS envoyés
 - Les accusés de réception ne sont plus demandés (corrige une erreur sur certains modems, ex. SIM7600)
+- Une valeur invalide dans **Nombre de caractères maximum par SMS** n'empêche plus l'envoi (140 est utilisé)
 
 ## 08/09/2024
 
