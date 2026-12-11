@@ -13,6 +13,10 @@
 - Une valeur invalide dans **Nombre de caractères maximum par SMS** n'empêche plus l'envoi (140 est utilisé)
 - Le démon ne lit plus qu'une fois par cycle la force du signal du modem
 - Modems sans mémoire interne (`ME`) : l'erreur `CMS 321` au démarrage n'est plus affichée comme une erreur
+- **Sécurité** : les numéros autorisés sont désormais comparés exactement (un numéro qui contenait une partie d'un numéro autorisé pouvait utiliser les interactions). Les numéros au format international (`+33…`), avec `00`, avec espaces, ou au format national (`06…`, `0470…`) restent reconnus
+- Les SMS d'expéditeurs non numériques (opérateur, services) ne peuvent jamais déclencher d'interaction ; si **Autoriser les messages de numéros inconnus** est activé, ils sont maintenant transmis aux commandes **Message** et **Expéditeur**
+- **Sécurité** : les paramètres de lancement du démon sont vérifiés et échappés ; le port du modem n'est plus ouvert à tous les utilisateurs (`chmod 777`)
+- Les espaces et séparateurs saisis dans le code PIN et la passerelle SMS (SMSC) sont ignorés
 
 ## 08/09/2024
 
