@@ -13,7 +13,8 @@ class smsPhoneNumber {
 		} elseif (preg_match('/^0[1-9][0-9]{8}$/D', $number)) {
 			// Keep the historical French interpretation of national numbers.
 			$number = '+33' . substr($number, 1);
-		} elseif (preg_match('/^[1-9][0-9]{10,14}$/D', $number)) {
+		} elseif (preg_match('/^[1-9][0-9]{9,14}$/D', $number)) {
+			// Numéro international transmis par le modem sans « + » (10 à 15 chiffres).
 			$number = '+' . $number;
 		}
 		return preg_match('/^\+[1-9][0-9]{6,14}$/D', $number) ? $number : null;
@@ -29,7 +30,23 @@ class smsPhoneNumber {
 			if (self::normalize($candidate) === $incoming) {
 				return true;
 			}
+			// Compatibilité : un numéro national saisi sans indicatif (0470…, 079…) était accepté
+			// quel que soit l'indicatif pays de l'expéditeur. On le garde, mais en correspondance exacte
+			// sur le numéro national complet (pas de sous-chaîne).
+			$national = self::nationalDigits($candidate);
+			if ($national !== null && preg_match('/^\+[1-9][0-9]{0,2}' . $national . '$/D', $incoming)) {
+				return true;
+			}
 		}
 		return false;
+	}
+
+	/** Chiffres significatifs d'un numéro national saisi sans indicatif (0 suivi de 8 à 11 chiffres), sinon null. */
+	private static function nationalDigits($number) {
+		if (!is_string($number)) {
+			return null;
+		}
+		$number = preg_replace('/[\s().-]+/', '', trim($number));
+		return preg_match('/^0([1-9][0-9]{7,10})$/D', $number, $matches) ? $matches[1] : null;
 	}
 }

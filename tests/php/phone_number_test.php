@@ -22,4 +22,15 @@ check(!smsPhoneNumber::isAuthorized('+33612345678;+33698765432', '+3361234567'),
 foreach (array('Bouygues', '614', 'BOUYGUESTEL', '12345678901A', '36179') as $sender) {
 	check(smsPhoneNumber::normalize($sender) === null, 'Service sender is not a phone number: ' . $sender);
 }
+// Numéros nationaux hors France saisis sans indicatif : toujours acceptés, en correspondance exacte.
+check(smsPhoneNumber::isAuthorized('0470 12 34 56', '+32470123456'), 'Belgian national number');
+check(smsPhoneNumber::isAuthorized('079 123 45 67', '+41791234567'), 'Swiss national number');
+check(smsPhoneNumber::isAuthorized('0612345678', '+33612345678'), 'French national number');
+check(smsPhoneNumber::isAuthorized('+33612345678;0470123456', '+32470123456'), 'National number in a list');
+check(!smsPhoneNumber::isAuthorized('0470123456', '+3247012345'), 'Reject shorter number');
+check(!smsPhoneNumber::isAuthorized('0470123456', '+324701234567'), 'Reject longer number');
+check(!smsPhoneNumber::isAuthorized('0470123456', '+1234470123456'), 'Reject 4-digit country code');
+check(smsPhoneNumber::isAuthorized('02 123 45 67', '+3221234567'), 'Belgian landline (9 digits)');
+check(!smsPhoneNumber::isAuthorized('0123456', '+33123456'), 'Reject too short national number');
+check(smsPhoneNumber::isAuthorized('+3221234567', '3221234567'), '10-digit international number without +');
 echo "Phone numbers: all checks passed\n";

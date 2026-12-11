@@ -10,6 +10,16 @@ class smsDaemonOptions {
 		return $resolved !== false && strpos($resolved, '/dev/') === 0 && filetype($resolved) === 'char';
 	}
 
+	/** Retire les séparateurs saisis couramment (espaces, points, tirets, parenthèses) dans le PIN et le SMSC. */
+	public static function normalize($options) {
+		foreach (array('pin', 'smsc') as $key) {
+			if (isset($options[$key]) && is_string($options[$key])) {
+				$options[$key] = preg_replace('/[\s().-]+/', '', $options[$key]);
+			}
+		}
+		return $options;
+	}
+
 	public static function validate($options) {
 		if ($options['device'] !== 'auto' && !self::isSerialDevice($options['device'])) {
 			throw new InvalidArgumentException('Invalid SMS serial device');

@@ -31,4 +31,15 @@ check(!smsDaemonOptions::isSerialDevice('/dev/../tmp'), 'Reject directory');
 if (file_exists('/dev/null')) {
 	check(smsDaemonOptions::isSerialDevice('/dev/null'), 'Accept character device');
 }
+// Séparateurs saisis couramment dans le SMSC ou le PIN : nettoyés avant validation.
+$normalized = smsDaemonOptions::normalize(array_merge($options, array('smsc' => '+33 6 09 00 11 00', 'pin' => ' 12 34 ')));
+check($normalized['smsc'] === '+33609001100' && $normalized['pin'] === '1234', 'Normalize SMSC and PIN');
+smsDaemonOptions::validate($normalized);
+check(smsDaemonOptions::normalize(array_merge($options, array('smsc' => '+33.6-09 (00)1100')))['smsc'] === '+33609001100', 'Normalize SMSC separators');
+check(smsDaemonOptions::normalize(array_merge($options, array('smsc' => 'None')))['smsc'] === 'None', 'Keep None');
+try {
+	smsDaemonOptions::validate(smsDaemonOptions::normalize(array_merge($options, array('smsc' => '+33 6";id'))));
+	throw new RuntimeException('Accepted injected SMSC after normalization');
+} catch (InvalidArgumentException $e) {
+}
 echo "Daemon options: all checks passed\n";

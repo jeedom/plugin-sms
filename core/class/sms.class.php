@@ -72,9 +72,11 @@ class sms extends eqLogic {
 			'apikey' => jeedom::getApiKey('sms'),
 			'pid' => jeedom::getTmpFolder('sms') . '/deamon.pid',
 		);
+		$options = smsDaemonOptions::normalize($options);
 		smsDaemonOptions::validate($options);
-		if ($port != 'auto') {
-			// Restrict the modem to the Jeedom group instead of opening it to every local user.
+		if ($port != 'auto' && !(is_readable($port) && is_writable($port))) {
+			// Le port n'est pas accessible (www-data absent du groupe dialout par exemple) :
+			// on le donne au groupe de Jeedom plutôt que de l'ouvrir à tous (chmod 777).
 			$device = escapeshellarg(realpath($port));
 			exec(system::getCmdSudo() . 'chgrp ' . escapeshellarg((string) posix_getegid()) . ' ' . $device . ' && ' . system::getCmdSudo() . 'chmod 660 ' . $device . ' 2>&1', $output, $status);
 			if ($status != 0) {
